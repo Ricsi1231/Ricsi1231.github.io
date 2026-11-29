@@ -7,7 +7,7 @@ import type { Lang, Localized } from './types';
  */
 const strings = {
   /** Brand name in the browser tab. Hungarian puts the family name first. */
-  siteName: { en: 'Richard Nagy', hu: 'Nagy Richárd' },
+  siteName: { en: 'Richárd Nagy', hu: 'Nagy Richárd' },
 
   navHome: { en: 'Home', hu: 'Főoldal' },
   navServices: { en: 'Services', hu: 'Szolgáltatások' },
@@ -105,7 +105,7 @@ const strings = {
   contactLabel: { en: 'Get in touch', hu: 'Kapcsolat' },
 
   footer: {
-    en: 'Copyright © 2026 Nagy Richárd. All Rights Reserved.',
+    en: 'Copyright © 2026 Richárd Nagy. All Rights Reserved.',
     hu: 'Copyright © 2026 Nagy Richárd. Minden jog fenntartva.',
   },
 
