@@ -1,7 +1,7 @@
 import type { Localized } from '../i18n/types';
 
 /** Shared link styling, so the inline anchors below match the rest of the site. */
-const LINK = 'text-white underline decoration-accent underline-offset-4 transition-colors hover:text-accent';
+const LINK = 'text-ink underline decoration-brass underline-offset-4 transition-colors hover:text-brass-bright';
 
 /**
  * Hero heading and bio. Both are trusted static HTML rendered with `set:html`,
@@ -15,7 +15,6 @@ const LINK = 'text-white underline decoration-accent underline-offset-4 transiti
 export const hero: {
   heading: Localized<string>;
   body: Localized<string>;
-  portraitAlt: string;
 } = {
   heading: {
     en: `Hi, I'm <span class="stroke">Nagy Richárd</span> Mechatronics engineer`,
@@ -24,7 +23,8 @@ export const hero: {
 
   body: {
     en: `I build mechatronic systems end to end — custom PCBs and real-time firmware,
-      PLC-controlled industrial automation, and autonomous robots in ROS 2.
+      PLC-controlled industrial automation, autonomous robots in ROS 2, and the desktop, web
+      and mobile apps that tie them together.
       <br /><br />
       Real hardware, not coursework: a closed-loop motor controller taken from schematic
       to LabVIEW HMI, a three-tank process line running on a Siemens S7-1200, and an
@@ -35,8 +35,8 @@ export const hero: {
       <a href="https://github.com/Ricsi1231" target="_blank" rel="noopener noreferrer" class="${LINK}">GitHub</a>.`,
 
     hu: `Mechatronikai rendszereket építek a nulláról a kész eszközig — egyedi NYÁK-ok és
-      valós idejű firmware, PLC-vezérelt ipari automatizálás, valamint autonóm robotok
-      ROS 2-ben.
+      valós idejű firmware, PLC-vezérelt ipari automatizálás, autonóm robotok ROS 2-ben,
+      valamint az ezeket összekötő asztali, webes és mobilalkalmazások.
       <br /><br />
       Valódi hardver, nem iskolai feladat: egy zárt hurkú motorvezérlő a kapcsolási
       rajztól a LabVIEW HMI-ig, egy háromtartályos gyártósor Siemens S7-1200-on, és egy
@@ -47,6 +47,4 @@ export const hero: {
       Nézd meg a <a href="/hu/projects/" class="${LINK}">projektjeimet</a> vagy a
       <a href="https://github.com/Ricsi1231" target="_blank" rel="noopener noreferrer" class="${LINK}">GitHubomat</a>.`,
   },
-
-  portraitAlt: 'Nagy Richárd',
 };

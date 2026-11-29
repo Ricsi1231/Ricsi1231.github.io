@@ -1,5 +1,6 @@
 ---
 import ServiceCard from './ServiceCard.astro';
+import Section from './ui/Section.astro';
 import { services } from '../data/services';
 import type { Lang } from '../i18n/types';
 import { useTranslations } from '../i18n/ui';
@@ -12,9 +13,13 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section id="services" class="mx-auto max-w-[1200px] px-8 py-20">
-  <h2 class="mb-4 text-center text-4xl font-semibold text-white">{t('servicesHeading')}</h2>
-  <div class="mt-16 grid grid-cols-1 gap-6 tablet:grid-cols-2 desktop:grid-cols-5">
+<Section
+  id="services"
+  surface="panel"
+  eyebrow={t('servicesEyebrow')}
+  title={t('servicesHeading')}
+>
+  <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
     {services.map((service) => <ServiceCard service={service} lang={lang} />)}
-  </div>
-</section>
+  </ul>
+</Section>

@@ -6,6 +6,8 @@ import defaultSocial from '../assets/images/header.png';
 import { DEFAULT_LANG, LANGS, type Lang } from '../i18n/types';
 import { useTranslations } from '../i18n/ui';
 import { localizePath, stripLang } from '../i18n/utils';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title?: string;
@@ -41,6 +43,17 @@ const alternate = (target: Lang) =>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      // Motion flag before first paint, so [data-reveal] content never flashes. Failsafe:
+      // if the motion module has not reported ready within 3 s, show everything.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const root = document.documentElement;
+        root.dataset.motion = 'on';
+        setTimeout(() => {
+          if (!root.dataset.motionReady) delete root.dataset.motion;
+        }, 3000);
+      }
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={pageUrl} />
@@ -65,17 +78,25 @@ const alternate = (target: Lang) =>
     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={socialUrl} />
 
-    <!-- The logo is white on transparency, so every icon below is pre-composited
-         onto the site background - otherwise it vanishes on a light tab bar. -->
-    <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
+    <!-- The Nexus mark in brass on a ground-coloured tile, so it reads on light and dark
+         tab bars alike. The SVG wins in browsers that support it. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32 16x16" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#18181b" />
+    <meta name="theme-color" content="#101417" />
     {LANGS.map((target) => <link rel="alternate" hreflang={target} href={alternate(target)} />)}
     <link rel="alternate" hreflang="x-default" href={alternate(DEFAULT_LANG)} />
   </head>
-  <body>
-    <slot />
+  <body class="flex min-h-dvh flex-col">
+    <Nav lang={lang} />
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

@@ -1,0 +1,30 @@
+---
+// A link styled as a button. Every action on this site navigates somewhere, so there is no
+// <button> variant. External links open in a new tab and say so to screen readers.
+import type { HTMLAttributes } from 'astro/types';
+import { buttonClasses, type ButtonSize, type ButtonVariant } from '../../lib/ui';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class'> {
+  href: string;
+  external?: boolean;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  block?: boolean;
+  /** Layout classes only (margin, width, placement). */
+  class?: string;
+}
+
+const { href, external = false, variant, size, block, class: className, ...rest } = Astro.props;
+---
+
+<a
+  {...rest}
+  href={href}
+  class:list={[buttonClasses({ variant, size, block }), className]}
+  target={external ? '_blank' : rest.target}
+  rel={external ? 'noopener noreferrer' : rest.rel}
+>
+  <slot name="icon" />
+  <slot />
+  {external && <span class="sr-only">(opens in new tab)</span>}
+</a>

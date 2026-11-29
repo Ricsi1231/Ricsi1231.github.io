@@ -32,7 +32,7 @@ const GITHUB_LABEL: Localized<string> = { en: 'GitHub', hu: 'GitHub' };
 export const projects: Project[] = [
   {
     slug: 'ros2-autonomous-navigation',
-    categories: ['robotics'],
+    categories: ['robotics', 'software-apps'],
     title: {
       en: 'Autonomous Mobile Robot Navigation in ROS 2',
       hu: 'Autonóm mobilrobot-navigáció ROS 2-ben',
@@ -179,7 +179,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'dc-motor-controller',
-    categories: ['embedded-hardware', 'control-simulation'],
+    categories: ['embedded-hardware', 'control-simulation', 'software-apps'],
     title: {
       en: 'DC Motor Position Control System',
       hu: 'Egyenáramú motor pozíciószabályozó rendszer',
@@ -268,7 +268,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'cartpole-fuzzy-control',
-    categories: ['control-simulation'],
+    categories: ['control-simulation', 'software-apps'],
     title: {
       en: 'CartPole Fuzzy Control System',
       hu: 'CartPole fuzzy szabályozórendszer',
@@ -327,7 +327,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'lcsc-bom-checker',
-    categories: ['embedded-hardware'],
+    categories: ['software-apps'],
     title: {
       en: 'LCSC BOM Verification Tool',
       hu: 'LCSC BOM-ellenőrző eszköz',

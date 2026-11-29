@@ -1,7 +1,7 @@
 ---
-// Filter tabs above the project grid. Each tab is a plain link to a pre-rendered
-// page, so filtering works without JavaScript and every filtered view can be
-// linked to and indexed on its own.
+// Filter tabs above the project grid. Each tab is a plain link to a pre-rendered page, so
+// filtering works without JavaScript and every filtered view can be linked to and indexed
+// on its own. Styled as a segmented control on a panel; the active tab is brass.
 import { ALL_LABEL, CATEGORIES, type CategoryId } from '../data/categories';
 import { projects } from '../data/projects';
 import type { Lang } from '../i18n/types';
@@ -16,7 +16,12 @@ interface Props {
 const { lang, active } = Astro.props;
 
 const tabs = [
-  { slug: null, label: ALL_LABEL[lang], count: projects.length, href: localizePath(lang, '/projects/') },
+  {
+    slug: null,
+    label: ALL_LABEL[lang],
+    count: projects.length,
+    href: localizePath(lang, '/projects/'),
+  },
   ...CATEGORIES.map((category) => ({
     slug: category.slug as CategoryId,
     label: category.label[lang],
@@ -26,22 +31,36 @@ const tabs = [
 ];
 
 const BASE =
-  'inline-flex items-center gap-2 rounded-full border-2 px-4 py-2 text-[0.95rem] font-medium transition-all duration-300';
-const ACTIVE = 'border-accent bg-accent text-white';
-const IDLE = 'border-transparent bg-card text-muted hover:border-white hover:bg-card-hover hover:text-white';
+  'inline-flex items-center gap-2 rounded-md px-4 py-2 text-small font-medium whitespace-nowrap transition duration-base ease-out-expo';
+const ACTIVE = 'bg-brass text-ground shadow-glow-brass';
+const IDLE = 'text-ink-2 hover:bg-panel-2 hover:text-ink';
 ---
 
-<nav class="mt-10 flex flex-wrap justify-center gap-3">
-  {
-    tabs.map((tab) => (
-      <a
-        href={tab.href}
-        aria-current={tab.slug === active ? 'page' : undefined}
-        class={`${BASE} ${tab.slug === active ? ACTIVE : IDLE}`}
-      >
-        {tab.label}
-        <span class="text-[0.8rem] opacity-70">{tab.count}</span>
-      </a>
-    ))
-  }
+<nav aria-label="Project categories" data-reveal>
+  <ul class="bg-panel border-edge inline-flex max-w-full flex-wrap gap-1 rounded-lg border p-1">
+    {
+      tabs.map((tab) => {
+        const isActive = tab.slug === active;
+        return (
+          <li>
+            <a
+              href={tab.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[BASE, isActive ? ACTIVE : IDLE]}
+            >
+              {tab.label}
+              <span
+                class:list={[
+                  'num text-caption rounded-sm px-1.5',
+                  isActive ? 'bg-ground/15' : 'bg-ground text-ink-3',
+                ]}
+              >
+                {tab.count}
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
 </nav>

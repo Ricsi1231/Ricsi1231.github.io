@@ -1,34 +1,207 @@
 @import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
 
-/* Self-hosted Poppins (replaces the Google Fonts CDN @import) */
-@import '@fontsource/poppins/300.css';
-@import '@fontsource/poppins/400.css';
-@import '@fontsource/poppins/500.css';
-@import '@fontsource/poppins/600.css';
-@import '@fontsource/poppins/700.css';
-@import '@fontsource/poppins/800.css';
+/* Self-hosted IBM Plex: condensed for headings, sans for body, mono for numbers and code. */
+@import '@fontsource/ibm-plex-sans-condensed/500.css';
+@import '@fontsource/ibm-plex-sans-condensed/600.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
-/* Design tokens ported 1:1 from the original style.css palette */
-@theme {
-  --color-bg: #18181b;
-  --color-card: #27272a;
-  --color-card-hover: #323232;
-  --color-accent: #1d4ed8;
-  --color-accent-dark: #1e40af;
-  --color-muted: #cccccc;
+/*
+ * Design tokens, matching the Nexus Power Profiler Kit site so the two read as one family.
+ * `static` emits every variable even when no utility uses it: the motion module reads the
+ * durations at runtime.
+ *
+ * Accent meanings: brass = do something (links, CTAs, the active tab), probe teal =
+ * software / data, copper = hardware / power.
+ */
+@theme static {
+  --color-*: initial;
 
-  --font-sans: 'Poppins', sans-serif;
+  /* Surfaces */
+  --color-ground: #101417;
+  --color-panel: #171c20;
+  --color-panel-2: #1d2328;
+  --color-edge: #2a3238;
+  --color-edge-soft: #222a2f;
+  --color-canvas-top: #141a1e;
+  --color-canvas-bot: #0b0e11;
 
-  /* Breakpoints mirror the original @media (width < 900px) / (width < 600px) */
+  /* Text */
+  --color-ink: #e6eae7;
+  --color-ink-2: #a3afb5;
+  --color-ink-3: #7d8b92;
+
+  /* Accents */
+  --color-brass: #d6a344;
+  --color-brass-bright: #f0c266;
+  --color-copper: #d27a4c;
+  --color-probe: #5cc3b9;
+
+  /* Status */
+  --color-warn: #e0a93f;
+  --color-warn-bg: #2c2415;
+  --color-info: #9fb3bf;
+
+  /* Type families */
+  --font-display: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Fluid type scale: 360 px viewport -> 1280 px viewport */
+  --text-display: clamp(2.5rem, 1.8rem + 3.2vw, 5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(2.25rem, 1.75rem + 2.2vw, 4rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-h3--line-height: 1.25;
+  --text-lead: clamp(1.125rem, 1.04rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.06em;
+
+  /* Layout */
+  --container-page: 72rem;
+  --spacing-gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem);
+  --spacing-section: clamp(4rem, 2.6rem + 6.2vw, 8rem);
+
+  /* Shape and depth */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px rgb(0 0 0 / 0.45);
+  --shadow-glow-brass: 0 0 0 1px rgb(214 163 68 / 0.4), 0 8px 32px rgb(214 163 68 / 0.25);
+  --shadow-glow-probe: 0 0 0 1px rgb(92 195 185 / 0.35), 0 8px 32px rgb(92 195 185 / 0.2);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --transition-duration-fast: 150ms;
+  --transition-duration-base: 300ms;
+  --transition-duration-slow: 700ms;
+
+  /* Kept from the old design: the layout breakpoints every page already uses. */
   --breakpoint-tablet: 600px;
   --breakpoint-desktop: 900px;
 }
 
-html {
-  scroll-behavior: smooth; /* replaces the old script.js scroll helper */
+@layer base {
+  :root {
+    /* Sticky header height; anchors scroll clear of it via scroll-padding-top. */
+    --header-h: 4rem;
+  }
+
+  html {
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    color-scheme: dark;
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--color-brass);
+    color: var(--color-ground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+  }
 }
 
-body {
-  background-color: var(--color-bg);
-  font-family: var(--font-sans);
+/* Inline links inside trusted HTML copy (hero bio, project descriptions). */
+.prose-links a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-brass);
+  text-underline-offset: 4px;
+  transition: color var(--transition-duration-fast);
+}
+
+.prose-links a:hover {
+  color: var(--color-brass-bright);
+}
+
+/*
+ * Reveal-on-scroll: hidden only while motion is on and the motion module has not yet taken
+ * over (it then owns the inline styles). Reduced motion never sets data-motion.
+ */
+html[data-motion='on']:not([data-motion-ready]) [data-reveal] {
+  opacity: 0;
+}
+
+/* Faint engineering grid behind the hero, fading out towards the edges. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(230 234 231 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(230 234 231 / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 60% 40%, black 20%, transparent 70%);
+}
+
+/* Frame for images: the Nexus 3D-canvas gradient. */
+.bg-canvas {
+  background: linear-gradient(180deg, var(--color-canvas-top), var(--color-canvas-bot));
+}
+
+/* Numbers with units: mono, tabular figures so columns of values line up. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A slow pulse on status dots ("available", "coming soon"). */
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@utility animate-pulse-dot {
+  animation: pulse-dot 2.4s var(--ease-in-out-quart) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

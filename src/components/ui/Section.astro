@@ -1,0 +1,49 @@
+---
+// A page section with the Nexus header: brass eyebrow, condensed heading, lead paragraph.
+// The heading is an <h1> on pages whose section is the page itself (Projects, Courses).
+interface Props {
+  id?: string;
+  title: string;
+  eyebrow?: string;
+  lead?: string;
+  headingLevel?: 1 | 2;
+  surface?: 'ground' | 'panel';
+  /** Layout classes only. */
+  class?: string;
+}
+
+const {
+  id,
+  title,
+  eyebrow,
+  lead,
+  headingLevel = 2,
+  surface = 'ground',
+  class: className,
+} = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const titleId = id ? `${id}-title` : undefined;
+---
+
+<section
+  id={id}
+  aria-labelledby={titleId}
+  class:list={[
+    'py-(--spacing-section)',
+    surface === 'panel' && 'bg-panel border-edge-soft border-y',
+    className,
+  ]}
+>
+  <div class="mx-auto max-w-(--container-page) px-(--spacing-gutter)">
+    <header class="max-w-3xl" data-reveal>
+      {eyebrow && <p class="text-caption text-brass font-medium uppercase">{eyebrow}</p>}
+      <Heading id={titleId} class:list={[headingLevel === 1 ? 'text-h1' : 'text-h2', 'mt-3']}>
+        {title}
+      </Heading>
+      {lead && <p class="text-lead text-ink-2 mt-4">{lead}</p>}
+    </header>
+    <div class="mt-12">
+      <slot />
+    </div>
+  </div>
+</section>

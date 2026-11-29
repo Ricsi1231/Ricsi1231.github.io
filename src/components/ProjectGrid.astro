@@ -1,0 +1,32 @@
+---
+// The projects page body, shared by "All" and each category page so they cannot drift.
+import CategoryTabs from './CategoryTabs.astro';
+import ProjectCard from './ProjectCard.astro';
+import Section from './ui/Section.astro';
+import type { CategoryId } from '../data/categories';
+import type { Project } from '../data/projects';
+import type { Lang } from '../i18n/types';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  active: CategoryId | null;
+  projects: readonly Project[];
+}
+
+const { lang, title, active, projects } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Section
+  headingLevel={1}
+  eyebrow={t('projectsEyebrow')}
+  title={title}
+  lead={t('projectsIntro')}
+>
+  <CategoryTabs lang={lang} active={active} />
+  <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {projects.map((project) => <ProjectCard project={project} lang={lang} />)}
+  </ul>
+</Section>
