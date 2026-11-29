@@ -17,7 +17,7 @@ export const hero: {
   body: Localized<string>;
 } = {
   heading: {
-    en: `Hi, I'm <span class="stroke">Nagy Richárd</span> Mechatronics engineer`,
+    en: `Hi, I'm <span class="stroke">Richárd Nagy</span> Mechatronics engineer`,
     hu: `Szia, <span class="stroke">Nagy Richárd</span> vagyok, mechatronikai mérnök`,
   },
 
