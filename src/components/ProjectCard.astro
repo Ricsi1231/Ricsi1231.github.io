@@ -1,10 +1,14 @@
 ---
+// A project presented like a Nexus product card: the render on the canvas gradient, an
+// accent stripe from its first category, category badges, and the one-line summary.
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
+import { getCategory } from '../data/categories';
 import { resolveImage } from '../data/images';
 import type { Project } from '../data/projects';
 import type { Lang } from '../i18n/types';
 import { localizePath } from '../i18n/utils';
+import { ACCENT_TEXT, badgeClasses, cardClasses } from '../lib/ui';
 
 interface Props {
   project: Project;
@@ -12,31 +16,53 @@ interface Props {
 }
 
 const { project, lang } = Astro.props;
-const { slug, title, summary, cover, icon } = project;
+const { slug, title, summary, cover, icon, categories } = project;
+const accent = getCategory(categories[0]).accent;
 ---
 
-<a
-  href={localizePath(lang, `/projects/${slug}/`)}
-  class="card block overflow-hidden rounded-[15px] border-2 border-transparent bg-card transition-all duration-300 hover:border-white hover:bg-card-hover"
->
-  {
-    cover ? (
-      <Image
-        src={resolveImage(cover)}
-        alt={title[lang]}
-        widths={[320, 640, 960]}
-        sizes="(min-width: 900px) 25vw, (min-width: 600px) 50vw, 100vw"
-        format="webp"
-        class="aspect-video w-full object-cover"
-      />
-    ) : (
-      <div class="flex aspect-video w-full items-center justify-center bg-accent-dark/25 text-[3.5rem] text-white">
-        {icon && <Icon name={icon} />}
-      </div>
-    )
-  }
-  <div class="p-4">
-    <h3 class="mb-2 text-[1.2rem] font-semibold text-white">{title[lang]}</h3>
-    <p class="text-muted">{summary[lang]}</p>
-  </div>
-</a>
+<li data-reveal class="h-full">
+  <a
+    href={localizePath(lang, `/projects/${slug}/`)}
+    class:list={[
+      cardClasses({ accent, interactive: true, padded: false }),
+      'group flex h-full flex-col overflow-hidden',
+    ]}
+  >
+    <div class="bg-canvas border-edge-soft relative aspect-video overflow-hidden border-b">
+      {
+        cover ? (
+          <Image
+            src={resolveImage(cover)}
+            alt=""
+            widths={[320, 640, 960]}
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            format="webp"
+            class="duration-slow ease-out-expo h-full w-full object-cover transition-transform group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div class:list={['grid h-full place-items-center text-[3.5rem]', ACCENT_TEXT[accent]]}>
+            {icon && <Icon name={icon} />}
+          </div>
+        )
+      }
+    </div>
+    <div class="flex flex-1 flex-col p-6">
+      <ul class="flex flex-wrap gap-2">
+        {
+          categories.map((id) => {
+            const category = getCategory(id);
+            return <li class={badgeClasses(category.accent)}>{category.label[lang]}</li>;
+          })
+        }
+      </ul>
+      <h3 class="text-h3 mt-4">{title[lang]}</h3>
+      <p class="text-small text-ink-2 mt-2">{summary[lang]}</p>
+      <span
+        aria-hidden="true"
+        class="text-brass duration-base ease-out-expo mt-auto inline-flex pt-5 text-[1.2rem] transition-transform group-hover:translate-x-1"
+      >
+        <Icon name="ri:arrow-right-line" />
+      </span>
+    </div>
+  </a>
+</li>

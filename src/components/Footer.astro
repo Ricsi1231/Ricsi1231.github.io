@@ -1,11 +1,14 @@
 ---
-// Site footer: contact address and copyright. Rendered on every page so a
-// visitor can reach out from wherever they landed, including a project page
-// opened straight from a shared link.
+// Site footer: name, contact address, page links and copyright. Rendered on every page so a
+// visitor can reach out from wherever they landed, including a project page opened straight
+// from a shared link.
 import { Icon } from 'astro-icon/components';
 import { CONTACT_EMAIL } from '../data/contact';
 import type { Lang } from '../i18n/types';
 import { useTranslations } from '../i18n/ui';
+import { localizePath } from '../i18n/utils';
+import NexusMark from '../assets/brand/nexus-mark.svg';
+import Button from './ui/Button.astro';
 
 interface Props {
   lang: Lang;
@@ -13,18 +16,65 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const home = localizePath(lang, '/');
+
+const links = [
+  { label: t('navHome'), href: home },
+  { label: t('navArticles'), href: `${home}#articles` },
+  { label: t('navProjects'), href: localizePath(lang, '/projects/') },
+  { label: t('navCourses'), href: localizePath(lang, '/courses/') },
+];
 ---
 
-<footer class="mx-auto max-w-[1200px] px-4 py-10 text-center">
-  <p class="mb-3 text-[0.9rem] text-muted">{t('contactLabel')}</p>
-
-  <a
-    href={`mailto:${CONTACT_EMAIL}`}
-    class="inline-flex items-center gap-2 rounded-[8px] border-2 border-transparent bg-card px-4 py-2 font-medium text-white transition-all duration-300 hover:border-white hover:bg-card-hover"
+<footer class="border-edge-soft bg-canvas-bot border-t">
+  <div
+    class="mx-auto grid max-w-(--container-page) gap-10 px-(--spacing-gutter) py-16 md:grid-cols-[2fr_1fr]"
   >
-    <Icon name="ri:mail-line" />
-    {CONTACT_EMAIL}
-  </a>
+    <div class="max-w-md">
+      <div class="flex items-center gap-2.5">
+        <NexusMark aria-hidden="true" class="text-ink-2 h-5 w-auto" />
+        <span class="font-display text-ink text-lg font-semibold tracking-wide">{t('siteName')}</span>
+      </div>
+      <p class="text-small text-ink-2 mt-4">{t('metaDescription')}</p>
+      <p class="text-caption text-ink-3 mt-6 uppercase">{t('contactLabel')}</p>
+      <Button href={`mailto:${CONTACT_EMAIL}`} variant="secondary" size="sm" class="mt-3">
+        <Icon slot="icon" name="ri:mail-line" class="text-brass" />
+        <span class="num">{CONTACT_EMAIL}</span>
+      </Button>
+    </div>
 
-  <p class="mt-8 text-[0.8rem] text-white">{t('footer')}</p>
+    <nav aria-label="Footer">
+      <p class="text-caption text-ink-3 uppercase">{t('navMenu')}</p>
+      <ul class="mt-4 space-y-3">
+        {
+          links.map(({ label, href }) => (
+            <li>
+              <a href={href} class="text-small text-ink-2 hover:text-ink rounded-sm">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a
+            href="https://github.com/Ricsi1231"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-small text-ink-2 hover:text-ink inline-flex items-center gap-1.5 rounded-sm"
+          >
+            <Icon name="ri:github-fill" />
+            {t('navGithub')}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="border-edge-soft border-t">
+    <div
+      class="text-caption text-ink-3 mx-auto max-w-(--container-page) px-(--spacing-gutter) py-6"
+    >
+      <p>{t('footer')}</p>
+    </div>
+  </div>
 </footer>

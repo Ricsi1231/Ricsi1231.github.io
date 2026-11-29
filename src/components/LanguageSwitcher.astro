@@ -1,11 +1,11 @@
 ---
-// Flag + language-code button that swaps to the other language while staying on
-// the current page. It is a plain <a> to a pre-rendered URL, so it needs no
-// client-side JavaScript.
+// Flag + language-code button that swaps to the other language while staying on the current
+// page. A plain <a> to a pre-rendered URL, so it needs no client-side JavaScript.
 import { Icon } from 'astro-icon/components';
 import type { Lang } from '../i18n/types';
 import { useTranslations } from '../i18n/ui';
 import { getLocalizedPath } from '../i18n/utils';
+import { buttonClasses } from '../lib/ui';
 
 interface Props {
   lang: Lang;
@@ -26,8 +26,8 @@ const CODE: Record<Lang, string> = { en: 'EN', hu: 'HU' };
   hreflang={target}
   aria-label={t('switchLanguage')}
   title={t('switchLanguage')}
-  class="inline-flex shrink-0 items-center gap-2 rounded-[8px] border-2 border-transparent bg-card px-3 py-2 text-[0.9rem] font-medium text-white transition-all duration-300 hover:border-white hover:bg-card-hover"
+  class:list={[buttonClasses({ variant: 'secondary', size: 'sm' }), 'shrink-0']}
 >
-  <Icon name={FLAG[target]} class="text-[1.15rem]" />
-  <span>{CODE[target]}</span>
+  <Icon name={FLAG[target]} class="text-[1rem]" />
+  <span class="num">{CODE[target]}</span>
 </a>

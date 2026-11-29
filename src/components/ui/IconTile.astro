@@ -1,0 +1,25 @@
+---
+// The small tinted square that holds a card's icon, coloured by the card's accent.
+import { Icon } from 'astro-icon/components';
+import type { Accent } from '../../lib/ui';
+
+interface Props {
+  name: string;
+  accent: Accent;
+}
+
+const { name, accent } = Astro.props;
+
+const TILE: Record<Accent, string> = {
+  brass: 'bg-brass/12 text-brass',
+  probe: 'bg-probe/12 text-probe',
+  copper: 'bg-copper/12 text-copper',
+};
+---
+
+<span
+  aria-hidden="true"
+  class:list={['inline-grid size-11 shrink-0 place-items-center rounded-md text-[1.4rem]', TILE[accent]]}
+>
+  <Icon name={name} />
+</span>

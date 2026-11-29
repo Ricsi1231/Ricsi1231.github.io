@@ -15,10 +15,32 @@ const strings = {
   navProjects: { en: 'Projects', hu: 'Projektek' },
   navCourses: { en: 'Courses', hu: 'Kurzusok' },
   navGithub: { en: 'GitHub', hu: 'GitHub' },
+  navContact: { en: 'Contact', hu: 'Kapcsolat' },
+  navMenu: { en: 'Menu', hu: 'Menü' },
+  skipToContent: { en: 'Skip to content', hu: 'Ugrás a tartalomra' },
+
+  heroEyebrow: {
+    en: 'Embedded · Automation · Robotics · Apps',
+    hu: 'Beágyazott · Automatizálás · Robotika · Alkalmazások',
+  },
+  heroCtaProjects: { en: 'View projects', hu: 'Projektek megtekintése' },
+  heroCtaContact: { en: 'Get in touch', hu: 'Kapcsolatfelvétel' },
+
+  servicesEyebrow: { en: 'What I do', hu: 'Amivel foglalkozom' },
+  articlesEyebrow: { en: 'Writing', hu: 'Írások' },
+  projectsEyebrow: { en: 'Portfolio', hu: 'Portfólió' },
+  projectsIntro: {
+    en: 'Boards, firmware, PLC lines and robots — filter by discipline, or open any card for the full write-up.',
+    hu: 'Panelek, firmware, PLC-sorok és robotok — szűrj szakterület szerint, vagy nyiss meg bármelyik kártyát a részletekért.',
+  },
+  coursesEyebrow: { en: 'Learn', hu: 'Tanulás' },
+  projectLinksLabel: { en: 'Links', hu: 'Linkek' },
+  galleryLabel: { en: 'Gallery', hu: 'Galéria' },
+  readOn: { en: 'Read on Medium', hu: 'Olvasd a Mediumon' },
 
   metaDescription: {
-    en: 'Mechatronics engineer working on robotics, embedded systems and industrial automation — custom PCBs, real-time firmware, PLC control and ROS 2.',
-    hu: 'Mechatronikai mérnök, aki robotikával, beágyazott rendszerekkel és ipari automatizálással foglalkozik — egyedi NYÁK-ok, valós idejű firmware, PLC-vezérlés és ROS 2.',
+    en: 'Mechatronics engineer working on robotics, embedded systems and industrial automation — custom PCBs, real-time firmware, PLC control, ROS 2, and desktop, web and mobile apps.',
+    hu: 'Mechatronikai mérnök, aki robotikával, beágyazott rendszerekkel és ipari automatizálással foglalkozik — egyedi NYÁK-ok, valós idejű firmware, PLC-vezérlés, ROS 2, valamint asztali, webes és mobilalkalmazások.',
   },
   projectsMetaDescription: {
     en: 'Hardware, robotics, industrial automation and control projects — custom PCBs, embedded firmware, PLC systems and ROS 2 navigation.',

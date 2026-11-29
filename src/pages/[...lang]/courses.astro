@@ -1,10 +1,10 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Layout from '../../layouts/Layout.astro';
-import Nav from '../../components/Nav.astro';
-import Footer from '../../components/Footer.astro';
 import CourseCard from '../../components/CourseCard.astro';
 import CourseFacts from '../../components/CourseFacts.astro';
+import Button from '../../components/ui/Button.astro';
+import Section from '../../components/ui/Section.astro';
 import { courses } from '../../data/courses';
 import { CONTACT_EMAIL } from '../../data/contact';
 import { LANGS, type Lang } from '../../i18n/types';
@@ -23,8 +23,8 @@ type Props = { lang: Lang };
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-// Basics first, then advanced. Each group states its own prerequisite, which a
-// single page-wide line could not do once the two levels sat side by side.
+// Basics first, then advanced. Each group states its own prerequisite, which a single
+// page-wide line could not do once the two levels sat side by side.
 const SECTIONS = [
   { level: 'basics', heading: 'basicsHeading', note: 'basicsNote' },
   { level: 'advanced', heading: 'advancedHeading', note: 'advancedNote' },
@@ -36,48 +36,44 @@ const SECTIONS = [
   lang={lang}
   description={t('coursesMetaDescription')}
 >
-  <Nav lang={lang} />
-
-  <section class="mx-auto max-w-[1200px] px-8 py-20">
-    <h1 class="mb-4 text-center text-4xl font-semibold text-white">{t('coursesHeading')}</h1>
-    <p class="mx-auto max-w-[720px] text-center text-muted">{t('coursesIntro')}</p>
-    <p class="mx-auto mt-3 max-w-[720px] text-center text-[0.9rem] text-muted/70">
-      {t('coursesTopicsNote')}
-    </p>
-
+  <Section
+    headingLevel={1}
+    eyebrow={t('coursesEyebrow')}
+    title={t('coursesHeading')}
+    lead={t('coursesIntro')}
+  >
+    <p class="text-small text-ink-3 -mt-6 mb-8 max-w-3xl" data-reveal>{t('coursesTopicsNote')}</p>
     <CourseFacts lang={lang} />
 
     {
       SECTIONS.map((section) => (
-        <div class="mt-16">
-          <h2 class="text-center text-2xl font-semibold text-white">{t(section.heading)}</h2>
-          <p class="mx-auto mt-2 max-w-[640px] text-center text-[0.9rem] text-muted">
-            {t(section.note)}
-          </p>
-          <div class="mt-10 grid grid-cols-1 gap-8 tablet:grid-cols-2">
+        <div class="mt-20">
+          <div class="border-edge-soft flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b pb-4" data-reveal>
+            <h2 class="text-h2">{t(section.heading)}</h2>
+            <p class="text-small text-ink-2">{t(section.note)}</p>
+          </div>
+          <ul class="mt-8 grid gap-6 md:grid-cols-2">
             {courses
               .filter((course) => course.level === section.level)
               .map((course) => (
                 <CourseCard course={course} lang={lang} />
               ))}
-          </div>
+          </ul>
         </div>
       ))
     }
 
-    <!-- Every course is still being written, so the page's one action is to ask
-         to be told when that changes. -->
-    <div class="mt-14 text-center">
-      <p class="mb-4 text-muted">{t('courseNotifyIntro')}</p>
-      <a
-        href={`mailto:${CONTACT_EMAIL}`}
-        class="inline-flex items-center gap-2 rounded-[8px] border-2 border-transparent bg-card px-4 py-2 font-medium text-white transition-all duration-300 hover:border-white hover:bg-card-hover"
-      >
-        <Icon name="ri:mail-send-line" />
+    <!-- Every course is still being written, so the page's one action is to ask to be told
+         when that changes. -->
+    <div
+      class="bg-panel border-edge shadow-panel mt-20 flex flex-col items-start gap-6 rounded-lg border p-8 sm:flex-row sm:items-center sm:justify-between"
+      data-reveal
+    >
+      <p class="text-h3 font-display">{t('courseNotifyIntro')}</p>
+      <Button href={`mailto:${CONTACT_EMAIL}`} size="lg">
+        <Icon slot="icon" name="ri:mail-send-line" />
         {t('courseNotifyCta')}
-      </a>
+      </Button>
     </div>
-  </section>
-
-  <Footer lang={lang} />
+  </Section>
 </Layout>

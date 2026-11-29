@@ -1,0 +1,15 @@
+---
+import { badgeClasses, type Tone } from '../../lib/ui';
+
+interface Props {
+  tone?: Tone;
+  /** Layout classes only. */
+  class?: string;
+}
+
+const { tone = 'neutral', class: className } = Astro.props;
+---
+
+<span class:list={[badgeClasses(tone), className]}>
+  <slot />
+</span>

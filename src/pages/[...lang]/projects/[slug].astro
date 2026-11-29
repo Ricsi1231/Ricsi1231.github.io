@@ -1,14 +1,19 @@
 ---
+// Project detail page in the Nexus product-page layout: a hero with the cover render on the
+// canvas gradient beside the title, category badges and links, then the write-up and an
+// image gallery.
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
+import { getCategory } from '../../../data/categories';
 import { resolveImage } from '../../../data/images';
 import Layout from '../../../layouts/Layout.astro';
-import Nav from '../../../components/Nav.astro';
-import Footer from '../../../components/Footer.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
 import { projects, type Project } from '../../../data/projects';
 import { LANGS, type Lang } from '../../../i18n/types';
 import { useTranslations } from '../../../i18n/ui';
 import { langParam, localizePath } from '../../../i18n/utils';
+import { ACCENT_TEXT } from '../../../lib/ui';
 
 export function getStaticPaths() {
   return LANGS.flatMap((lang) =>
@@ -22,15 +27,18 @@ export function getStaticPaths() {
 type Props = { lang: Lang; project: Project };
 
 const { lang, project } = Astro.props;
-const { title, summary, description, cover, links, images = [] } = project;
+const { title, summary, description, cover, icon, links, categories, images = [] } = project;
 const t = useTranslations(lang);
+const accent = getCategory(categories[0]).accent;
+// The copy marks paragraph breaks with <br>; real paragraphs space and read better.
+const paragraphs = description[lang]
+  .split(/<br\s*\/?>/)
+  .map((paragraph) => paragraph.trim())
+  .filter(Boolean);
 
-// A lone image is centered in a narrower single column; multiple images use a
-// two-column grid.
-const isSingleImage = images.length === 1;
-const galleryClass = isSingleImage
-  ? 'mx-auto grid max-w-[640px] grid-cols-1 justify-items-center gap-8'
-  : 'mx-auto grid max-w-[1000px] grid-cols-1 justify-items-center gap-8 tablet:grid-cols-2';
+// A lone image is centered in a narrower single column; multiple images use a grid.
+const galleryClass =
+  images.length === 1 ? 'mx-auto grid max-w-3xl gap-6' : 'grid gap-6 sm:grid-cols-2';
 ---
 
 <Layout
@@ -39,62 +47,112 @@ const galleryClass = isSingleImage
   description={summary[lang]}
   image={cover ? resolveImage(cover) : undefined}
 >
-  <Nav lang={lang} />
-  <article class="mx-auto max-w-[1200px] px-8 py-20">
-    <a
-      href={localizePath(lang, '/projects/')}
-      class="mb-8 inline-block text-muted transition-colors hover:text-white"
-    >
-      {t('backToProjects')}
-    </a>
-
-    <h1 class="mb-6 text-4xl font-semibold text-white">{title[lang]}</h1>
-    <p class="mb-8 text-muted" set:html={description[lang]} />
-
-    {
-      links.length > 0 && (
-        <div class="mb-12 flex flex-wrap gap-4">
-          {links.map((link) => (
-            <a
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-[8px] bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent-dark"
-            >
-              {link.icon && <Icon name={link.icon} />}
-              {link.label[lang]}
-            </a>
-          ))}
+  <article>
+    <header class="border-edge-soft relative isolate overflow-hidden border-b">
+      <div aria-hidden="true" class="bg-grid absolute inset-0 -z-10"></div>
+      <div
+        class="mx-auto grid max-w-(--container-page) items-center gap-12 px-(--spacing-gutter) py-(--spacing-section) lg:grid-cols-[1.1fr_1fr]"
+      >
+        <div>
+          <a
+            href={localizePath(lang, '/projects/')}
+            data-intro
+            class="text-small text-ink-3 hover:text-ink inline-block rounded-sm transition-colors"
+          >
+            {t('backToProjects')}
+          </a>
+          <ul data-intro class="mt-6 flex flex-wrap gap-2">
+            {
+              categories.map((id) => {
+                const category = getCategory(id);
+                return (
+                  <li>
+                    <Badge tone={category.accent}>{category.label[lang]}</Badge>
+                  </li>
+                );
+              })
+            }
+          </ul>
+          <h1 data-intro class="text-h1 mt-4">{title[lang]}</h1>
+          <p data-intro class="text-lead text-ink-2 mt-6">{summary[lang]}</p>
+          {
+            links.length > 0 && (
+              <div data-intro class="mt-10 flex flex-wrap gap-3">
+                {links.map((link, index) => (
+                  <Button href={link.url} external variant={index === 0 ? 'primary' : 'secondary'}>
+                    {link.icon && <Icon slot="icon" name={link.icon} />}
+                    {link.label[lang]}
+                  </Button>
+                ))}
+              </div>
+            )
+          }
         </div>
-      )
-    }
 
-    {
-      images.length > 0 && (
-        <div class={galleryClass}>
-          {images.map((image, index) => {
-            const asset = resolveImage(image);
-            return (
-              <a
-                href={asset.src}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex w-full items-center justify-center rounded-[15px] border-2 border-transparent bg-card p-3 transition-all duration-300 hover:border-white"
+        <div
+          data-intro
+          class="bg-canvas border-edge shadow-panel overflow-hidden rounded-lg border"
+        >
+          {
+            cover ? (
+              <Image
+                src={resolveImage(cover)}
+                alt={title[lang]}
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                format="webp"
+                loading="eager"
+                class="aspect-video h-auto w-full object-cover"
+              />
+            ) : (
+              <div
+                class:list={['grid aspect-video place-items-center text-[5rem]', ACCENT_TEXT[accent]]}
               >
-                <Image
-                  src={asset}
-                  alt={`${title[lang]} — ${t('image')} ${index + 1}`}
-                  widths={[480, 960, 1440]}
-                  sizes="(min-width: 600px) 50vw, 100vw"
-                  format="webp"
-                  class="max-h-[360px] w-auto rounded-[10px] object-contain"
-                />
-              </a>
-            );
-          })}
+                {icon && <Icon name={icon} />}
+              </div>
+            )
+          }
         </div>
-      )
-    }
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-(--container-page) px-(--spacing-gutter) py-(--spacing-section)">
+      <div class="prose-links text-ink-2 max-w-3xl space-y-5 leading-relaxed">
+        {paragraphs.map((paragraph) => <p data-reveal set:html={paragraph} />)}
+      </div>
+
+      {
+        images.length > 0 && (
+          <section class="mt-16" aria-labelledby="gallery-title">
+            <p id="gallery-title" class="text-caption text-brass font-medium uppercase" data-reveal>
+              {t('galleryLabel')}
+            </p>
+            <div class:list={['mt-6', galleryClass]}>
+              {images.map((image, index) => {
+                const asset = resolveImage(image);
+                return (
+                  <a
+                    href={asset.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-reveal
+                    class="bg-canvas border-edge hover:border-ink-3 duration-base ease-out-expo hover:shadow-glow-probe flex items-center justify-center rounded-lg border p-4 transition"
+                  >
+                    <Image
+                      src={asset}
+                      alt={`${title[lang]} — ${t('image')} ${index + 1}`}
+                      widths={[480, 960, 1440]}
+                      sizes="(min-width: 640px) 50vw, 100vw"
+                      format="webp"
+                      class="max-h-[380px] w-auto rounded-md object-contain"
+                    />
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        )
+      }
+    </div>
   </article>
-  <Footer lang={lang} />
 </Layout>

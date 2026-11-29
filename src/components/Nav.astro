@@ -1,13 +1,16 @@
 ---
-// Top navigation: on the home page it shows the in-page "Services" anchor; on any
-// other page that first item becomes a "Home" link back to the index of the
-// current language. "Articles" targets the same section on the home page, so off
-// the home page it links back to the index with the anchor attached. Also a
-// "Projects" page link, an external GitHub link, and the language switcher.
+// Sticky top bar in the Nexus style: logo, page links, language switcher and a brass contact
+// CTA. On the home page the first link is the in-page "Services" anchor; elsewhere it is
+// "Home". "Articles" lives on the home page, so off it the anchor gets the index path in
+// front. Below `md` the links move into a popover menu, which needs no framework.
+import { CONTACT_EMAIL } from '../data/contact';
 import type { Lang } from '../i18n/types';
 import { useTranslations } from '../i18n/ui';
 import { localizePath, stripLang } from '../i18n/utils';
+import { buttonClasses } from '../lib/ui';
+import NexusMark from '../assets/brand/nexus-mark.svg';
 import LanguageSwitcher from './LanguageSwitcher.astro';
+import Button from './ui/Button.astro';
 
 interface Props {
   lang: Lang;
@@ -16,72 +19,154 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-// Compare against the canonical path so /hu/ counts as home just like /.
-const isHome = stripLang(Astro.url.pathname) === '/';
+const path = stripLang(Astro.url.pathname);
+const isHome = path === '/';
+const home = localizePath(lang, '/');
 
-// The articles section lives on the home page, so away from it the anchor needs
-// the index path in front of it to work as a link.
-const articlesHref = isHome ? '#articles' : `${localizePath(lang, '/')}#articles`;
+const links = [
+  isHome
+    ? { label: t('navServices'), href: '#services', active: false }
+    : { label: t('navHome'), href: home, active: false },
+  { label: t('navArticles'), href: isHome ? '#articles' : `${home}#articles`, active: false },
+  {
+    label: t('navProjects'),
+    href: localizePath(lang, '/projects/'),
+    active: path.startsWith('/projects/'),
+  },
+  {
+    label: t('navCourses'),
+    href: localizePath(lang, '/courses/'),
+    active: path.startsWith('/courses/'),
+  },
+  { label: t('navGithub'), href: 'https://github.com/Ricsi1231', active: false, external: true },
+];
+
+const LINK =
+  'text-small rounded-sm transition-colors duration-fast hover:text-ink aria-[current=page]:text-ink';
 ---
 
-<nav class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-4 px-4 py-6 tablet:gap-8 tablet:py-8">
-  <ul class="flex list-none flex-wrap items-center gap-x-4 gap-y-2 text-[0.9rem] tablet:gap-8 tablet:text-base desktop:gap-12">
-    <li class="link">
-      {
-        isHome ? (
-          <a href="#services" class="relative pb-3 text-white">
-            {t('navServices')}
+<a
+  href="#main"
+  class:list={[
+    buttonClasses({ size: 'sm' }),
+    'fixed top-3 left-3 z-50 -translate-y-24 focus:translate-y-0',
+  ]}
+>
+  {t('skipToContent')}
+</a>
+
+<header
+  class="bg-ground/80 border-edge-soft sticky top-0 z-40 h-(--header-h) border-b backdrop-blur-md"
+>
+  <div
+    class="mx-auto flex h-full max-w-(--container-page) items-center justify-between gap-6 px-(--spacing-gutter)"
+  >
+    <a href={home} class="inline-flex items-center gap-2.5 rounded-sm">
+      <NexusMark aria-hidden="true" class="text-brass h-5 w-auto" />
+      <span class="font-display text-ink text-lg font-semibold tracking-wide">{t('siteName')}</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-7">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={link.active ? 'page' : undefined}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                class:list={[LINK, 'nav-link text-ink-2', link.active && 'nav-active']}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <LanguageSwitcher lang={lang} />
+      <div class="hidden sm:block">
+        <Button href={`mailto:${CONTACT_EMAIL}`} size="sm">{t('navContact')}</Button>
+      </div>
+      <button
+        type="button"
+        popovertarget="mobile-nav"
+        class:list={[buttonClasses({ variant: 'secondary', size: 'sm' }), 'md:hidden']}
+      >
+        {t('navMenu')}
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav
+  id="mobile-nav"
+  popover
+  aria-label="Mobile"
+  class="bg-panel border-edge text-ink shadow-panel inset-x-(--spacing-gutter) top-[calc(var(--header-h)+0.5rem)] bottom-auto m-0 max-h-[calc(100dvh-var(--header-h)-1rem)] w-auto overflow-y-auto rounded-lg border p-2 md:hidden"
+>
+  <ul class="flex flex-col">
+    {
+      links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            aria-current={link.active ? 'page' : undefined}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+            class="hover:bg-panel-2 aria-[current=page]:text-brass block rounded-md px-4 py-3"
+          >
+            {link.label}
           </a>
-        ) : (
-          <a href={localizePath(lang, '/')} class="relative pb-3 text-white">
-            {t('navHome')}
-          </a>
-        )
-      }
-    </li>
-    <li class="link">
-      <a href={articlesHref} class="relative pb-3 text-white">{t('navArticles')}</a>
-    </li>
-    <li class="link">
-      <a href={localizePath(lang, '/projects/')} class="relative pb-3 text-white"
-        >{t('navProjects')}</a
-      >
-    </li>
-    <li class="link">
-      <a href={localizePath(lang, '/courses/')} class="relative pb-3 text-white"
-        >{t('navCourses')}</a
-      >
-    </li>
-    <li class="link">
-      <a
-        href="https://github.com/Ricsi1231"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="relative pb-3 text-white">{t('navGithub')}</a
-      >
+        </li>
+      ))
+    }
+    <li class="border-edge-soft mt-2 border-t pt-2">
+      <Button href={`mailto:${CONTACT_EMAIL}`} block>{t('navContact')}</Button>
     </li>
   </ul>
-
-  <!-- ml-auto keeps the switcher hard right even if the links wrap to their own row. -->
-  <div class="ml-auto">
-    <LanguageSwitcher lang={lang} />
-  </div>
 </nav>
 
 <style>
-  /* Animated underline on hover, ported from .link a::after in style.css */
-  .link a::after {
-    content: '';
-    position: absolute;
-    height: 2px;
-    width: 0;
-    bottom: 0;
-    left: 0;
-    background-color: var(--color-accent);
-    transition: all 0.3s ease;
+  /* Brass underline that grows in on hover and stays under the current page. */
+  .nav-link {
+    position: relative;
   }
 
-  .link a:hover::after {
-    width: 70%;
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    height: 2px;
+    width: 100%;
+    background: var(--color-brass);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition-duration-base) var(--ease-out-expo);
+  }
+
+  .nav-link:hover::after,
+  .nav-active::after {
+    transform: scaleX(1);
   }
 </style>
+
+<script>
+  // Same-page anchors don't dismiss a popover, and widening the window past `md` would
+  // leave an open-but-hidden menu holding focus.
+  const DESKTOP = '(min-width: 48rem)';
+  const menu = document.getElementById('mobile-nav');
+  if (menu) {
+    const close = () => {
+      if (menu.matches(':popover-open')) menu.hidePopover();
+    };
+    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
+    window.matchMedia(DESKTOP).addEventListener('change', (event) => {
+      if (event.matches) close();
+    });
+  }
+</script>

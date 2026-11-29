@@ -1,7 +1,10 @@
 import type { Localized } from '../i18n/types';
+import type { Accent } from '../lib/ui';
 
 export interface Service {
   icon: string; // Iconify name from the RemixIcon (ri) set
+  /** Copper for hardware-side work, probe teal for software-side. */
+  accent: Accent;
   title: Localized<string>;
   /** Body copy; may contain <br> line breaks, rendered as trusted static HTML. */
   body: Localized<string>;
@@ -10,6 +13,7 @@ export interface Service {
 export const services: Service[] = [
   {
     icon: 'ri:cpu-line',
+    accent: 'copper',
     title: { en: 'Hardware', hu: 'Hardver' },
     body: {
       en: `Analog, digital, power, mixed-signal, high-speed, IoT and industrial PCB design — from concept to board bring-up and repair. <br>
@@ -20,6 +24,7 @@ export const services: Service[] = [
   },
   {
     icon: 'ri:device-line',
+    accent: 'copper',
     title: { en: 'Automation', hu: 'Automatizálás' },
     body: {
       en: `PLC-based automation systems, fault diagnosis, and electrical schematic design — from concept to execution. <br>
@@ -30,6 +35,7 @@ export const services: Service[] = [
   },
   {
     icon: 'ri:code-box-fill',
+    accent: 'probe',
     title: { en: 'Embedded firmware', hu: 'Beágyazott firmware' },
     body: {
       en: `Custom firmware and real-time systems for a wide range of MCUs, with a clean, modular architecture. <br>
@@ -39,7 +45,19 @@ export const services: Service[] = [
     },
   },
   {
+    icon: 'ri:window-line',
+    accent: 'probe',
+    title: { en: 'Desktop, web & mobile apps', hu: 'Asztali, webes és mobilalkalmazások' },
+    body: {
+      en: `Windows and cross-platform desktop apps, mobile apps and websites — HMIs and configuration tools that talk to your hardware over USB or serial, command-line utilities, and fast, modern websites. <br>
+      Tools: C#, Qt (C++ and Python), React Native, Python, LabVIEW, TypeScript, Astro.`,
+      hu: `Windowsos és platformfüggetlen asztali alkalmazások, mobilalkalmazások és weboldalak — USB-n vagy soros porton a hardverrel kommunikáló HMI-k és konfigurációs eszközök, parancssori segédprogramok, valamint gyors, modern weboldalak. <br>
+      Eszközök: C#, Qt (C++ és Python), React Native, Python, LabVIEW, TypeScript, Astro.`,
+    },
+  },
+  {
     icon: 'ri:robot-2-line',
+    accent: 'probe',
     title: { en: 'Robotics', hu: 'Robotika' },
     body: {
       en: `Programming industrial and mobile robots — motion planning, path-finding, and autonomous navigation. <br>
@@ -50,6 +68,7 @@ export const services: Service[] = [
   },
   {
     icon: 'ri:function-line',
+    accent: 'probe',
     title: { en: 'Control & Simulation', hu: 'Szabályozás és szimuláció' },
     body: {
       en: `Modelling, control design, and simulation of dynamic systems — a range of control strategies (PID, fuzzy, and more), plant modelling, and analysis. <br>

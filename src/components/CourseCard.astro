@@ -3,6 +3,10 @@ import { Icon } from 'astro-icon/components';
 import type { Course } from '../data/courses';
 import type { Lang } from '../i18n/types';
 import { useTranslations } from '../i18n/ui';
+import { ACCENT_TEXT, cardClasses, type Accent } from '../lib/ui';
+import Badge from './ui/Badge.astro';
+import Button from './ui/Button.astro';
+import IconTile from './ui/IconTile.astro';
 
 interface Props {
   course: Course;
@@ -12,57 +16,58 @@ interface Props {
 const { course, lang } = Astro.props;
 const t = useTranslations(lang);
 
-// A course without a live enrolment link is not a link - it is a card that
-// tells you what is coming, so it renders as an <article> rather than an <a>.
+// Basics in probe teal, advanced in copper, so the two levels read apart at a glance.
+const accent: Accent = course.level === 'basics' ? 'probe' : 'copper';
+// A course without a live enrolment link is not a link - it is a card that tells you what
+// is coming, so it renders as an <article> rather than an <a>.
 const isComingSoon = course.status === 'coming-soon';
 ---
 
-<article
-  class="card flex flex-col rounded-[15px] border-2 border-transparent bg-card p-6 transition-all duration-300 hover:border-white hover:bg-card-hover"
->
-  <div class="mb-5 flex items-start justify-between gap-4">
-    <span
-      class="inline-block rounded-[5px] bg-accent-dark px-[9px] py-[2px] text-[1.75rem] text-white"
-    >
-      <Icon name={course.icon} />
-    </span>
+<li data-reveal class="h-full">
+  <article class:list={[cardClasses({ accent }), 'flex h-full flex-col']}>
+    <div class="flex items-start justify-between gap-4">
+      <IconTile name={course.icon} accent={accent} />
+      {
+        isComingSoon && (
+          <Badge tone="warn">
+            <span class="bg-warn animate-pulse-dot size-1.5 rounded-full" />
+            {t('comingSoon')}
+          </Badge>
+        )
+      }
+    </div>
+
+    <h3 class="text-h3 mt-5">{course.title[lang]}</h3>
+    <p class="text-ink-2 mt-3">{course.summary[lang]}</p>
 
     {
-      isComingSoon && (
-        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-[0.8rem] font-semibold text-white">
-          <Icon name="ri:time-line" />
-          {t('comingSoon')}
-        </span>
+      course.prerequisite && (
+        <p class="text-small text-ink-3 mt-4 flex items-start gap-2">
+          <Icon name="ri:information-line" class="text-info mt-[0.2rem] shrink-0" />
+          <span>{course.prerequisite[lang]}</span>
+        </p>
       )
     }
-  </div>
 
-  <h3 class="mb-3 text-[1.3rem] leading-snug font-semibold text-white">{course.title[lang]}</h3>
-  <p class="mb-4 text-muted">{course.summary[lang]}</p>
+    <ul class="text-small text-ink-2 mt-6 space-y-2">
+      {
+        course.topics[lang].map((topic) => (
+          <li class="flex gap-3">
+            <span aria-hidden="true" class={ACCENT_TEXT[accent]}>▸</span>
+            <span>{topic}</span>
+          </li>
+        ))
+      }
+    </ul>
 
-  {
-    course.prerequisite && (
-      <p class="mb-5 flex items-start gap-2 text-[0.85rem] text-muted/80">
-        <Icon name="ri:information-line" class="mt-[0.2rem] shrink-0 text-accent" />
-        <span>{course.prerequisite[lang]}</span>
-      </p>
-    )
-  }
-
-  <ul class="mt-2 list-disc space-y-2 pl-5 text-[0.95rem] text-muted marker:text-accent">
-    {course.topics[lang].map((topic) => <li>{topic}</li>)}
-  </ul>
-
-  {
-    course.url && (
-      <a
-        href={course.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="mt-6 inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent-dark"
-      >
-        {course.title[lang]}
-      </a>
-    )
-  }
-</article>
+    {
+      course.url && (
+        <div class="mt-auto pt-6">
+          <Button href={course.url} external>
+            {course.title[lang]}
+          </Button>
+        </div>
+      )
+    }
+  </article>
+</li>

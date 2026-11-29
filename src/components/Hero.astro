@@ -1,77 +1,104 @@
 ---
-// Hero / header section: intro heading, bio, and portrait image. The copy itself
-// lives in src/data/hero.ts so both languages sit side by side.
-import { Image } from 'astro:assets';
-import portrait from '../assets/images/header.png';
+// Hero in the Nexus layout: brass eyebrow badge, condensed display heading, bio and two CTAs,
+// with the Nexus mark large and faint on the right as the page's signature. The copy lives
+// in src/data/hero.ts so both languages sit side by side.
+import NexusMark from '../assets/brand/nexus-mark.svg';
+import { CONTACT_EMAIL } from '../data/contact';
 import { hero } from '../data/hero';
 import type { Lang } from '../i18n/types';
+import { useTranslations } from '../i18n/ui';
+import { localizePath } from '../i18n/utils';
+import Badge from './ui/Badge.astro';
+import Button from './ui/Button.astro';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
+const t = useTranslations(lang);
 ---
 
-<header
-  class="relative mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-8 px-8 pt-8 pb-20 desktop:grid-cols-2"
+<section
+  aria-label={t('siteName')}
+  class="relative isolate grid min-h-[calc(100dvh-var(--header-h))] content-center overflow-hidden py-(--spacing-section)"
 >
-  <div class="content relative">
-    <span class="blur"></span>
-    <span class="blur"></span>
-    <!-- Hungarian compounds ("mérnökhallgató") are longer than their English
-         counterparts, so the heading steps down below the tablet breakpoint
-         instead of overflowing the viewport. -->
-    <h1
-      class="mb-4 text-4xl font-bold leading-tight hyphens-auto break-words text-white tablet:text-5xl tablet:leading-[4rem]"
-      set:html={hero.heading[lang]}
-    />
-    <p class="mb-8 text-muted" set:html={hero.body[lang]} />
+  <div aria-hidden="true" class="bg-grid absolute inset-0 -z-10"></div>
+  <div aria-hidden="true" class="hero-glow absolute -z-10"></div>
+
+  <div
+    class="mx-auto grid w-full max-w-(--container-page) items-center gap-12 px-(--spacing-gutter) lg:grid-cols-[1.4fr_1fr]"
+  >
+    <div>
+      <div data-intro>
+        <Badge tone="brass">
+          <span class="bg-brass animate-pulse-dot size-1.5 rounded-full"></span>
+          {t('heroEyebrow')}
+        </Badge>
+      </div>
+      <!-- Hungarian compounds ("mérnökhallgató") are longer than their English
+           counterparts, so the heading may hyphenate rather than overflow. -->
+      <h1
+        data-intro
+        class="text-display mt-6 hyphens-auto break-words"
+        set:html={hero.heading[lang]}
+      />
+      <p data-intro class="prose-links text-ink-2 mt-6 max-w-2xl" set:html={hero.body[lang]} />
+      <div data-intro class="mt-10 flex flex-wrap gap-4">
+        <Button href={localizePath(lang, '/projects/')} size="lg">{t('heroCtaProjects')}</Button>
+        <Button href={`mailto:${CONTACT_EMAIL}`} variant="secondary" size="lg">
+          {t('heroCtaContact')}
+        </Button>
+      </div>
+    </div>
+
+    <!-- Decoration only: hidden below `lg`, where the text takes the full width. -->
+    <div aria-hidden="true" data-intro class="relative hidden place-items-center lg:grid">
+      <div class="mark-halo absolute inset-[10%] rounded-full"></div>
+      <NexusMark class="mark text-brass relative w-full max-w-[340px]" />
+    </div>
   </div>
-  <div class="image relative">
-    <Image
-      src={portrait}
-      alt={hero.portraitAlt}
-      widths={[400, 600, 1200]}
-      sizes="(min-width: 900px) 600px, 100vw"
-      format="webp"
-      class="mx-auto flex max-w-[600px]"
-    />
-  </div>
-</header>
+</section>
 
 <style>
-  /* Blue accent glow, ported from .blur in style.css */
-  .blur {
-    position: absolute;
-    box-shadow: 0 0 1000px 50px var(--color-accent);
-    z-index: -100;
+  /* The name in brass: the one place the colour is decoration, as the page's signature. */
+  h1 :global(.stroke) {
+    display: block;
+    color: var(--color-brass);
   }
 
-  /* Outlined text for the name, ported from header .content h1 span */
-  .content h1 :global(.stroke) {
-    -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 1px #fff;
+  /* Warm brass glow behind the heading, with a cooler probe glow behind the mark. */
+  .hero-glow {
+    inset: -20% -10% auto auto;
+    width: 70vmax;
+    height: 70vmax;
+    background:
+      radial-gradient(closest-side at 70% 45%, rgb(92 195 185 / 0.1), transparent),
+      radial-gradient(closest-side at 25% 35%, rgb(214 163 68 / 0.1), transparent);
   }
 
-  /* Giant faint "o" watermark behind the portrait, ported from header .image::before */
-  .image::before {
-    content: 'o';
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 38rem;
-    font-weight: 400;
-    line-height: 20rem;
-    color: var(--color-accent);
-    opacity: 0.2;
-    z-index: -100;
+  .mark {
+    height: auto;
+    opacity: 0.9;
+    filter: drop-shadow(0 20px 60px rgb(214 163 68 / 0.25));
   }
 
-  @media (width < 600px) {
-    .image::before {
-      display: none;
+  .mark-halo {
+    background: radial-gradient(closest-side, rgb(214 163 68 / 0.12), transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mark {
+      animation: float 7s var(--ease-in-out-quart) infinite alternate;
+    }
+  }
+
+  @keyframes float {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-14px);
     }
   }
 </style>
